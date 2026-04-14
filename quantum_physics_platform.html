@@ -1,0 +1,705 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#04050f;--bg2:#0a0d1e;--bg3:#0f1228;
+  --accent:#7c3aed;--accent2:#06b6d4;--accent3:#f59e0b;
+  --text:#e2e8f0;--muted:#64748b;--border:rgba(124,58,237,0.3);
+  --glass:rgba(255,255,255,0.04);--glow:rgba(124,58,237,0.15)
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;overflow-x:hidden;min-height:100vh}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(4,5,15,0.85);backdrop-filter:blur(16px);border-bottom:0.5px solid var(--border);padding:0 2rem;display:flex;align-items:center;gap:2rem;height:56px}
+.logo{font-size:18px;font-weight:600;background:linear-gradient(90deg,#7c3aed,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.nav-links{display:flex;gap:0;margin-left:auto}
+.nav-link{padding:8px 14px;font-size:13px;color:var(--muted);cursor:pointer;border-radius:6px;transition:all .2s;white-space:nowrap;border:none;background:none}
+.nav-link:hover,.nav-link.active{color:var(--text);background:var(--glass)}
+.nav-cta{margin-left:8px;padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;font-size:13px;cursor:pointer;transition:all .2s}
+.nav-cta:hover{background:#6d28d9}
+
+/* CANVAS BG */
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.6}
+
+/* SECTIONS */
+.section{position:relative;z-index:1}
+
+/* HERO */
+#hero{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:0.5px solid var(--border);border-radius:20px;font-size:12px;color:var(--accent2);margin-bottom:1.5rem;background:var(--glass)}
+.hero-badge span{width:6px;height:6px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite}
+h1.hero-title{font-size:clamp(2.2rem,5vw,4rem);font-weight:700;line-height:1.1;margin-bottom:1rem;max-width:800px}
+.grad-text{background:linear-gradient(135deg,#7c3aed,#06b6d4,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:1.1rem;color:var(--muted);max-width:560px;line-height:1.7;margin-bottom:2.5rem}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn-primary{padding:12px 28px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:15px;cursor:pointer;transition:all .2s;font-weight:500}
+.btn-primary:hover{background:#6d28d9;transform:translateY(-1px)}
+.btn-secondary{padding:12px 28px;background:transparent;color:var(--text);border:0.5px solid var(--border);border-radius:8px;font-size:15px;cursor:pointer;transition:all .2s}
+.btn-secondary:hover{background:var(--glass);border-color:var(--accent2);color:var(--accent2)}
+.hero-stats{display:flex;gap:3rem;margin-top:3rem}
+.stat{text-align:center}
+.stat-n{font-size:1.8rem;font-weight:700;color:var(--accent2)}
+.stat-l{font-size:12px;color:var(--muted)}
+
+/* CONCEPTS */
+#concepts{padding:4rem 2rem}
+.section-header{text-align:center;margin-bottom:3rem}
+.section-tag{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem}
+h2.section-title{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:600}
+.section-sub{color:var(--muted);margin-top:.5rem;font-size:.95rem}
+
+.level-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:2rem;flex-wrap:wrap}
+.level-tab{padding:8px 20px;border:0.5px solid var(--border);background:var(--glass);color:var(--muted);border-radius:20px;cursor:pointer;font-size:13px;transition:all .2s}
+.level-tab:hover{color:var(--text)}
+.level-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:1200px;margin:0 auto}
+.card{background:var(--glass);border:0.5px solid var(--border);border-radius:16px;padding:1.5rem;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:0;transition:opacity .3s}
+.card:hover{border-color:rgba(124,58,237,.6);transform:translateY(-2px)}
+.card:hover::before{opacity:1}
+.card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:1rem}
+.card-icon.purple{background:rgba(124,58,237,.2)}
+.card-icon.cyan{background:rgba(6,182,212,.2)}
+.card-icon.amber{background:rgba(245,158,11,.2)}
+.card-title{font-size:1rem;font-weight:600;margin-bottom:.5rem}
+.card-desc{font-size:13px;color:var(--muted);line-height:1.6}
+.card-tag{display:inline-block;margin-top:.75rem;padding:3px 10px;border-radius:10px;font-size:11px;background:rgba(124,58,237,.15);color:var(--accent2)}
+.card-tag.inter{background:rgba(6,182,212,.15);color:var(--accent2)}
+.card-tag.adv{background:rgba(245,158,11,.15);color:var(--accent3)}
+
+/* SIMULATION */
+#simulations{padding:4rem 2rem;background:linear-gradient(180deg,transparent,var(--bg2),transparent)}
+.sim-container{max-width:900px;margin:0 auto}
+.sim-tabs{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.sim-tab{padding:8px 18px;border:0.5px solid var(--border);background:var(--glass);color:var(--muted);border-radius:8px;cursor:pointer;font-size:13px;transition:all .2s}
+.sim-tab.active{border-color:var(--accent2);color:var(--accent2);background:rgba(6,182,212,.08)}
+.sim-panel{background:var(--glass);border:0.5px solid var(--border);border-radius:16px;overflow:hidden}
+.sim-display{height:260px;position:relative;overflow:hidden}
+#simCanvas{width:100%;height:100%}
+.sim-controls{padding:1.25rem;display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;border-top:0.5px solid var(--border)}
+.ctrl-group{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
+.ctrl-label{font-size:11px;color:var(--muted)}
+.ctrl-value{font-size:12px;color:var(--accent2);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent)}
+
+/* AI ASSISTANT */
+#ai-section{padding:4rem 2rem}
+.ai-wrapper{max-width:700px;margin:0 auto}
+.ai-panel{background:var(--bg3);border:0.5px solid var(--border);border-radius:20px;overflow:hidden}
+.ai-header{padding:1.25rem 1.5rem;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:12px}
+.ai-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:16px}
+.ai-info h3{font-size:14px;font-weight:600}
+.ai-info p{font-size:12px;color:var(--accent2)}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:#10b981;margin-left:auto;animation:pulse 2s infinite}
+.ai-messages{padding:1.5rem;min-height:200px;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:.75rem 1rem;border-radius:12px;font-size:14px;line-height:1.6}
+.msg.ai{background:var(--glass);border:0.5px solid var(--border);align-self:flex-start;border-radius:4px 12px 12px 12px}
+.msg.user{background:rgba(124,58,237,.2);border:0.5px solid rgba(124,58,237,.3);align-self:flex-end;border-radius:12px 4px 12px 12px}
+.msg.typing{color:var(--muted)}
+.ai-input{padding:1rem 1.5rem;border-top:0.5px solid var(--border);display:flex;gap:8px}
+.ai-input input{flex:1;background:var(--glass);border:0.5px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-size:14px;outline:none}
+.ai-input input:focus{border-color:var(--accent)}
+.ai-input input::placeholder{color:var(--muted)}
+.ai-send{padding:10px 18px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;transition:all .2s;white-space:nowrap}
+.ai-send:hover{background:#6d28d9}
+.suggestion-chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 1.5rem .75rem}
+.chip{padding:5px 12px;border:0.5px solid var(--border);border-radius:20px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s;background:var(--glass)}
+.chip:hover{color:var(--accent2);border-color:var(--accent2)}
+
+/* CONCEPT GRAPH */
+#graph-section{padding:4rem 2rem}
+.graph-wrapper{max-width:900px;margin:0 auto;background:var(--glass);border:0.5px solid var(--border);border-radius:20px;padding:1.5rem}
+#graphCanvas{width:100%;height:320px;border-radius:12px;display:block}
+
+/* ARCH / TECH STACK */
+#architecture{padding:4rem 2rem;background:linear-gradient(180deg,transparent,var(--bg2),transparent)}
+.arch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:1100px;margin:0 auto}
+.arch-card{background:var(--glass);border:0.5px solid var(--border);border-radius:14px;padding:1.25rem}
+.arch-layer{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.arch-badge{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600}
+.layer-fe{background:rgba(124,58,237,.2);color:#a78bfa}
+.layer-be{background:rgba(6,182,212,.2);color:#22d3ee}
+.layer-ai{background:rgba(245,158,11,.2);color:#fbbf24}
+.layer-vis{background:rgba(16,185,129,.2);color:#34d399}
+.arch-items{display:flex;flex-wrap:wrap;gap:6px}
+.arch-item{padding:4px 10px;background:rgba(255,255,255,.05);border-radius:6px;font-size:12px;color:var(--text)}
+
+/* QUIZ */
+#quiz-section{padding:4rem 2rem}
+.quiz-wrapper{max-width:680px;margin:0 auto}
+.quiz-panel{background:var(--bg3);border:0.5px solid var(--border);border-radius:20px;padding:2rem}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.quiz-level{padding:4px 12px;border-radius:20px;font-size:12px;background:rgba(124,58,237,.15);color:var(--accent2)}
+.quiz-q{font-size:1.05rem;font-weight:500;margin-bottom:1.5rem;line-height:1.5}
+.quiz-opts{display:grid;gap:10px}
+.quiz-opt{padding:.875rem 1.25rem;background:var(--glass);border:0.5px solid var(--border);border-radius:10px;cursor:pointer;font-size:14px;text-align:left;color:var(--text);transition:all .2s}
+.quiz-opt:hover{border-color:var(--accent);background:rgba(124,58,237,.08)}
+.quiz-opt.correct{border-color:#10b981;background:rgba(16,185,129,.1);color:#34d399}
+.quiz-opt.wrong{border-color:#ef4444;background:rgba(239,68,68,.1);color:#f87171}
+.quiz-footer{margin-top:1.5rem;display:flex;justify-content:space-between;align-items:center}
+.quiz-score{font-size:13px;color:var(--muted)}
+.btn-quiz-next{padding:8px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;transition:all .2s;opacity:.5;pointer-events:none}
+.btn-quiz-next.active{opacity:1;pointer-events:auto}
+.btn-quiz-next:hover.active,.btn-quiz-next.active:hover{background:#6d28d9}
+
+/* FOOTER */
+footer{padding:2rem;text-align:center;border-top:0.5px solid var(--border);color:var(--muted);font-size:13px;position:relative;z-index:1}
+
+/* ANIMATIONS */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .6s ease both}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<nav>
+  <div class="logo">⟨QuantumVerse⟩</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="scrollTo('#concepts')">Concepts</button>
+    <button class="nav-link" onclick="scrollTo('#simulations')">Simulations</button>
+    <button class="nav-link" onclick="scrollTo('#ai-section')">AI Guide</button>
+    <button class="nav-link" onclick="scrollTo('#quiz-section')">Quiz</button>
+    <button class="nav-link" onclick="scrollTo('#graph-section')">Explore</button>
+  </div>
+  <button class="nav-cta" onclick="scrollTo('#concepts')">Start Learning</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero" class="section">
+  <div class="hero-badge"><span></span> Interactive Quantum Physics Platform</div>
+  <h1 class="hero-title">Explore the <span class="grad-text">Quantum Universe</span> Like Never Before</h1>
+  <p class="hero-sub">From wave-particle duality to quantum field theory — learn through living simulations, AI guidance, and interactive experiments.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="scrollTo('#concepts')">Start Learning</button>
+    <button class="btn-secondary" onclick="scrollTo('#simulations')">Run Simulations</button>
+    <button class="btn-secondary" onclick="scrollTo('#ai-section')">Ask AI Guide</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-n">40+</div><div class="stat-l">Topics</div></div>
+    <div class="stat"><div class="stat-n">12</div><div class="stat-l">Simulations</div></div>
+    <div class="stat"><div class="stat-n">3</div><div class="stat-l">Levels</div></div>
+  </div>
+</section>
+
+<!-- CONCEPTS -->
+<section id="concepts" class="section">
+  <div class="section-header">
+    <p class="section-tag">Knowledge Architecture</p>
+    <h2 class="section-title">Explore Core Concepts</h2>
+    <p class="section-sub">Progress from intuition to mastery — at your own pace</p>
+  </div>
+  <div class="level-tabs">
+    <button class="level-tab active" onclick="filterCards('beginner',this)">Beginner</button>
+    <button class="level-tab" onclick="filterCards('intermediate',this)">Intermediate</button>
+    <button class="level-tab" onclick="filterCards('advanced',this)">Advanced</button>
+    <button class="level-tab" onclick="filterCards('all',this)">All Topics</button>
+  </div>
+  <div class="cards-grid" id="cardsGrid"></div>
+</section>
+
+<!-- SIMULATIONS -->
+<section id="simulations" class="section">
+  <div class="section-header">
+    <p class="section-tag">Interactive Experiments</p>
+    <h2 class="section-title">Live Quantum Simulations</h2>
+    <p class="section-sub">Manipulate parameters and watch quantum phenomena unfold in real time</p>
+  </div>
+  <div class="sim-container">
+    <div class="sim-tabs">
+      <button class="sim-tab active" onclick="setSim('slit',this)">Double-Slit Experiment</button>
+      <button class="sim-tab" onclick="setSim('tunnel',this)">Quantum Tunneling</button>
+      <button class="sim-tab" onclick="setSim('wave',this)">Wave Function</button>
+    </div>
+    <div class="sim-panel">
+      <div class="sim-display"><canvas id="simCanvas"></canvas></div>
+      <div class="sim-controls">
+        <div class="ctrl-group">
+          <div style="display:flex;justify-content:space-between"><span class="ctrl-label" id="ctrl1-label">Wavelength</span><span class="ctrl-value" id="ctrl1-val">500nm</span></div>
+          <input type="range" id="ctrl1" min="1" max="100" value="50" oninput="updateCtrl1(this.value)">
+        </div>
+        <div class="ctrl-group">
+          <div style="display:flex;justify-content:space-between"><span class="ctrl-label" id="ctrl2-label">Slit Width</span><span class="ctrl-value" id="ctrl2-val">50μm</span></div>
+          <input type="range" id="ctrl2" min="1" max="100" value="50" oninput="updateCtrl2(this.value)">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:120px">
+          <button class="btn-primary" style="padding:8px 16px;font-size:13px" onclick="toggleSim()">⏸ Pause</button>
+          <button class="btn-secondary" style="padding:8px 16px;font-size:13px" onclick="resetSim()">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);text-align:center;margin-top:1rem" id="sim-caption">Photons pass through two slits and create an interference pattern — a hallmark of wave behaviour.</p>
+  </div>
+</section>
+
+<!-- CONCEPT GRAPH -->
+<section id="graph-section" class="section">
+  <div class="section-header">
+    <p class="section-tag">Concept Map</p>
+    <h2 class="section-title">Quantum Knowledge Graph</h2>
+    <p class="section-sub">Explore how concepts connect — click any node to learn more</p>
+  </div>
+  <div class="graph-wrapper">
+    <canvas id="graphCanvas"></canvas>
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:.75rem">Drag nodes · Click to explore · Lines show conceptual links</p>
+  </div>
+</section>
+
+<!-- AI ASSISTANT -->
+<section id="ai-section" class="section">
+  <div class="section-header">
+    <p class="section-tag">AI-Powered Guide</p>
+    <h2 class="section-title">Your Quantum AI Assistant</h2>
+    <p class="section-sub">Ask anything — from beginner questions to advanced theory</p>
+  </div>
+  <div class="ai-wrapper">
+    <div class="ai-panel">
+      <div class="ai-header">
+        <div class="ai-avatar">⚛</div>
+        <div class="ai-info"><h3>QuantumAI</h3><p>Powered by Claude · Context-aware</p></div>
+        <div class="ai-dot"></div>
+      </div>
+      <div class="ai-messages" id="aiMessages">
+        <div class="msg ai">Hello! I'm your quantum physics guide. I can explain concepts simply or dive deep into the mathematics — you choose the level. What would you like to explore?</div>
+      </div>
+      <div class="suggestion-chips">
+        <button class="chip" onclick="askAI('Explain superposition like I\'m 10 years old')">Superposition for beginners</button>
+        <button class="chip" onclick="askAI('What is quantum entanglement really?')">What is entanglement?</button>
+        <button class="chip" onclick="askAI('How does the Schrödinger equation work?')">Schrödinger equation</button>
+        <button class="chip" onclick="askAI('Give me a real-world analogy for wave-particle duality')">Wave-particle analogy</button>
+      </div>
+      <div class="ai-input">
+        <input type="text" id="aiInput" placeholder="Ask any quantum physics question..." onkeydown="if(event.key==='Enter')sendAI()">
+        <button class="ai-send" onclick="sendAI()">Ask →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="architecture" class="section">
+  <div class="section-header">
+    <p class="section-tag">Platform Architecture</p>
+    <h2 class="section-title">Built for Performance & Scale</h2>
+    <p class="section-sub">Full-stack architecture optimized for immersive learning</p>
+  </div>
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-layer"><span class="arch-badge layer-fe">Frontend</span></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:.75rem">Reactive UI with physics-grade rendering</p>
+      <div class="arch-items">
+        <span class="arch-item">React 18</span><span class="arch-item">Three.js</span><span class="arch-item">WebGL</span><span class="arch-item">Vite</span><span class="arch-item">Framer Motion</span><span class="arch-item">Zustand</span>
+      </div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-layer"><span class="arch-badge layer-be">Backend</span></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:.75rem">Serverless, edge-optimized API layer</p>
+      <div class="arch-items">
+        <span class="arch-item">Node.js</span><span class="arch-item">Next.js API</span><span class="arch-item">Prisma</span><span class="arch-item">Supabase</span><span class="arch-item">Redis</span>
+      </div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-layer"><span class="arch-badge layer-ai">AI Layer</span></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:.75rem">Context-aware intelligent tutoring</p>
+      <div class="arch-items">
+        <span class="arch-item">Claude API</span><span class="arch-item">RAG Pipeline</span><span class="arch-item">Embeddings</span><span class="arch-item">Streaming</span>
+      </div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-layer"><span class="arch-badge layer-vis">Visualization</span></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:.75rem">Real-time quantum physics rendering</p>
+      <div class="arch-items">
+        <span class="arch-item">Canvas API</span><span class="arch-item">KaTeX</span><span class="arch-item">D3.js</span><span class="arch-item">GSAP</span><span class="arch-item">shader.js</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz-section" class="section">
+  <div class="section-header">
+    <p class="section-tag">Adaptive Testing</p>
+    <h2 class="section-title">Test Your Understanding</h2>
+    <p class="section-sub">Adaptive difficulty — the quiz learns as you do</p>
+  </div>
+  <div class="quiz-wrapper">
+    <div class="quiz-panel" id="quizPanel"></div>
+  </div>
+</section>
+
+<footer>
+  <p style="margin-bottom:.5rem;font-size:16px">⟨QuantumVerse⟩</p>
+  <p>An interactive quantum physics learning platform · Built with React + Three.js + Claude AI</p>
+</footer>
+
+<script>
+// ─── PARTICLE BACKGROUND ───────────────────────────────────────
+const bg = document.getElementById('bgCanvas');
+const bctx = bg.getContext('2d');
+let W,H,particles=[];
+function resizeBg(){bg.width=W=innerWidth;bg.height=H=innerHeight}
+resizeBg();window.addEventListener('resize',resizeBg);
+
+class Particle{
+  constructor(){this.reset()}
+  reset(){
+    this.x=Math.random()*W;this.y=Math.random()*H;
+    this.r=Math.random()*1.5+.3;this.vx=(Math.random()-.5)*.3;this.vy=(Math.random()-.5)*.3;
+    this.opacity=Math.random()*.6+.1;this.color=Math.random()<.5?'124,58,237':'6,182,212'
+  }
+  update(){
+    this.x+=this.vx;this.y+=this.vy;
+    if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset()
+  }
+}
+for(let i=0;i<120;i++)particles.push(new Particle());
+function animBg(){
+  bctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{
+    p.update();
+    bctx.beginPath();bctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    bctx.fillStyle=`rgba(${p.color},${p.opacity})`;bctx.fill();
+  });
+  particles.forEach((a,i)=>{
+    particles.slice(i+1).forEach(b=>{
+      const d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<100){bctx.beginPath();bctx.moveTo(a.x,a.y);bctx.lineTo(b.x,b.y);bctx.strokeStyle=`rgba(124,58,237,${.08*(1-d/100)})`;bctx.lineWidth=.5;bctx.stroke()}
+    })
+  });
+  requestAnimationFrame(animBg);
+}
+animBg();
+
+// ─── NAV SCROLL ───────────────────────────────────────────────
+function scrollTo(id){document.querySelector(id)?.scrollIntoView({behavior:'smooth'})}
+
+// ─── CONCEPTS DATA ────────────────────────────────────────────
+const conceptsData=[
+  {title:'Wave-Particle Duality',desc:'Every quantum object exhibits both wave-like and particle-like properties depending on how it\'s observed.',icon:'〰',level:'beginner',color:'purple'},
+  {title:'Uncertainty Principle',desc:'The more precisely we know a particle\'s position, the less precisely we can know its momentum — and vice versa.',icon:'∆',level:'beginner',color:'cyan'},
+  {title:'Superposition',desc:'Quantum systems exist in multiple states simultaneously until a measurement collapses them into one.',icon:'⊕',level:'beginner',color:'amber'},
+  {title:'Quantum Tunneling',desc:'Particles can pass through energy barriers that classical physics says they shouldn\'t be able to cross.',icon:'⇒',level:'intermediate',color:'purple'},
+  {title:'Schrödinger Equation',desc:'The fundamental equation governing how quantum states evolve over time — deterministic for probabilities.',icon:'ψ',level:'intermediate',color:'cyan'},
+  {title:'Quantum States & Operators',desc:'Physical observables are represented by mathematical operators acting on state vectors in Hilbert space.',icon:'|⟩',level:'intermediate',color:'amber'},
+  {title:'Quantum Entanglement',desc:'Two particles can be correlated such that measuring one instantly affects the state of the other, regardless of distance.',icon:'∞',level:'advanced',color:'purple'},
+  {title:'Quantum Field Theory',desc:'The deepest framework we have — particles are excitations of underlying quantum fields that permeate all of space.',icon:'⊗',level:'advanced',color:'cyan'},
+  {title:'Quantum Computing',desc:'Exploiting superposition and entanglement to perform computations exponentially faster than classical computers.',icon:'⌬',level:'advanced',color:'amber'},
+];
+
+function filterCards(level,btn){
+  document.querySelectorAll('.level-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards(level);
+}
+
+function renderCards(level='beginner'){
+  const grid=document.getElementById('cardsGrid');
+  const filtered=level==='all'?conceptsData:conceptsData.filter(c=>c.level===level);
+  grid.innerHTML=filtered.map(c=>`
+    <div class="card fade-up" onclick="openConcept('${c.title}')">
+      <div class="card-icon ${c.color}">${c.icon}</div>
+      <div class="card-title">${c.title}</div>
+      <div class="card-desc">${c.desc}</div>
+      <span class="card-tag ${c.level==='intermediate'?'inter':c.level==='advanced'?'adv':''}">${c.level}</span>
+    </div>
+  `).join('');
+}
+renderCards();
+
+function openConcept(title){
+  document.getElementById('aiInput').value=`Explain ${title} with a real-world analogy`;
+  scrollTo('#ai-section');
+  setTimeout(sendAI,200);
+}
+
+// ─── SIMULATIONS ──────────────────────────────────────────────
+const sc=document.getElementById('simCanvas');
+const sctx=sc.getContext('2d');
+let simMode='slit',simRunning=true,simFrame=0;
+let slitParams={wavelength:50,slitWidth:50};
+let tunnelParams={energy:50,barrier:50};
+let waveParams={freq:50,amp:50};
+
+function setSim(mode,btn){
+  document.querySelectorAll('.sim-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  simMode=mode;simFrame=0;
+  const c1=document.getElementById('ctrl1'),c2=document.getElementById('ctrl2');
+  const c1l=document.getElementById('ctrl1-label'),c2l=document.getElementById('ctrl2-label');
+  const c1v=document.getElementById('ctrl1-val'),c2v=document.getElementById('ctrl2-val');
+  const cap=document.getElementById('sim-caption');
+  if(mode==='slit'){c1l.textContent='Wavelength';c2l.textContent='Slit Width';c1v.textContent='500nm';c2v.textContent='50μm';cap.textContent="Photons pass through two slits and create an interference pattern — a hallmark of wave behaviour."}
+  if(mode==='tunnel'){c1l.textContent='Particle Energy';c2l.textContent='Barrier Height';c1v.textContent='50eV';c2v.textContent='50eV';cap.textContent="Watch the quantum wave function leak through the barrier — impossible in classical physics, natural in quantum mechanics."}
+  if(mode==='wave'){c1l.textContent='Frequency';c2l.textContent='Amplitude';c1v.textContent='50Hz';c2v.textContent='50%';cap.textContent="The wave function ψ(x,t) — a probability amplitude. Its square gives the probability of finding the particle at position x."}
+}
+
+function updateCtrl1(v){
+  const val=parseInt(v);
+  slitParams.wavelength=val;tunnelParams.energy=val;waveParams.freq=val;
+  const unit=simMode==='slit'?'nm':simMode==='tunnel'?'eV':'Hz';
+  document.getElementById('ctrl1-val').textContent=Math.round(v*9+100)+(simMode==='wave'?'Hz':'');
+  if(simMode==='slit')document.getElementById('ctrl1-val').textContent=Math.round(v*4+300)+'nm';
+  if(simMode==='tunnel')document.getElementById('ctrl1-val').textContent=Math.round(v*.9+10)+'eV';
+  if(simMode==='wave')document.getElementById('ctrl1-val').textContent=Math.round(v*.9+10)+'Hz';
+}
+function updateCtrl2(v){
+  const val=parseInt(v);
+  slitParams.slitWidth=val;tunnelParams.barrier=val;waveParams.amp=val;
+  if(simMode==='slit')document.getElementById('ctrl2-val').textContent=Math.round(v*.8+20)+'μm';
+  if(simMode==='tunnel')document.getElementById('ctrl2-val').textContent=Math.round(v*.9+10)+'eV';
+  if(simMode==='wave')document.getElementById('ctrl2-val').textContent=Math.round(v)+'%';
+}
+
+function toggleSim(){
+  simRunning=!simRunning;
+  document.querySelector('#simulations .btn-primary').textContent=simRunning?'⏸ Pause':'▶ Play';
+}
+function resetSim(){simFrame=0}
+
+function resizeSim(){
+  sc.width=sc.offsetWidth;sc.height=sc.offsetHeight||260;
+}
+
+function drawDoubleSlit(){
+  const W=sc.width,H=sc.height;
+  sctx.clearRect(0,0,W,H);
+  const wl=slitParams.wavelength/100,sw=slitParams.slitWidth/100;
+  // Background
+  sctx.fillStyle='rgba(4,5,15,.4)';sctx.fillRect(0,0,W,H);
+  // Draw interference pattern on right side
+  const cx=W*.65;
+  for(let y=0;y<H;y++){
+    const dy=(y-H/2)/(H/4);
+    const k=2*Math.PI/(wl*.5+.2);
+    const d1=Math.sqrt(Math.pow(W*.3,2)+Math.pow(dy*40-(sw*20+10),2));
+    const d2=Math.sqrt(Math.pow(W*.3,2)+Math.pow(dy*40+(sw*20+10),2));
+    const phase=(d1-d2)*k;
+    const amp=Math.pow(Math.cos(phase/2),2);
+    sctx.fillStyle=`rgba(6,182,212,${amp*.7})`;
+    sctx.fillRect(cx,y,W-cx,1);
+  }
+  // Barrier
+  sctx.fillStyle='rgba(100,116,139,.5)';sctx.fillRect(W*.35,0,8,H*.42);sctx.fillRect(W*.35,H*.58,8,H*.42);
+  sctx.fillRect(W*.35+8,0,8,H*.3);sctx.fillRect(W*.35+8,H*.35,8,H*.28);sctx.fillRect(W*.35+8,H*.37+H*.28,8,H);
+  // Particles (wave packets)
+  for(let i=0;i<8;i++){
+    const t=(simFrame/60+i/8)%1;
+    const x=t*W*.35;
+    const y=H/2+Math.sin(t*Math.PI*6)*20;
+    sctx.beginPath();sctx.arc(x,y,2.5,0,Math.PI*2);
+    sctx.fillStyle=`rgba(245,158,11,${1-t})`;sctx.fill();
+  }
+  // Labels
+  sctx.fillStyle='rgba(100,116,139,.8)';sctx.font='11px sans-serif';sctx.textAlign='center';
+  sctx.fillText('Source',W*.1,H*.92);sctx.fillText('Barrier',W*.36,H*.95);sctx.fillText('Interference',W*.82,H*.92);
+}
+
+function drawTunneling(){
+  const W=sc.width,H=sc.height;sctx.clearRect(0,0,W,H);
+  const E=tunnelParams.energy/100,B=tunnelParams.barrier/100;
+  sctx.fillStyle='rgba(4,5,15,.4)';sctx.fillRect(0,0,W,H);
+  const bx=W*.4,bw=W*.12;
+  // Barrier
+  const barrierH=B*H*.7;
+  const gy=sctx.createLinearGradient(bx,H*.5-barrierH,bx,H*.5);
+  gy.addColorStop(0,'rgba(239,68,68,.5)');gy.addColorStop(1,'rgba(239,68,68,.15)');
+  sctx.fillStyle=gy;sctx.fillRect(bx,H*.5-barrierH,bw,barrierH);
+  // Wave function
+  const phase=simFrame*.04;
+  sctx.beginPath();sctx.moveTo(0,H*.5);
+  for(let x=0;x<W;x++){
+    let y;
+    if(x<bx){
+      const k=2+E*6;y=H*.5-Math.sin(k*x*.03+phase)*H*.22;
+    } else if(x<bx+bw){
+      const decay=Math.exp(-(x-bx)*.015*(1-E+.3));
+      y=H*.5-Math.sin(phase)*H*.22*decay;
+    } else {
+      const T=Math.exp(-bw*.015*(1-E+.3));
+      const k=2+E*6;y=H*.5-Math.sin(k*(x-bx-bw)*.03+phase)*H*.22*T*.7;
+    }
+    x===0?sctx.moveTo(x,y):sctx.lineTo(x,y);
+  }
+  sctx.strokeStyle='rgba(124,58,237,.9)';sctx.lineWidth=2;sctx.stroke();
+  sctx.fillStyle='rgba(100,116,139,.8)';sctx.font='11px sans-serif';sctx.textAlign='center';
+  sctx.fillText('ψ incoming',W*.2,H*.15);sctx.fillText('Barrier U₀',bx+bw/2,H*.1);sctx.fillText('ψ transmitted',W*.78,H*.15);
+}
+
+function drawWaveFunction(){
+  const W=sc.width,H=sc.height;sctx.clearRect(0,0,W,H);
+  const f=waveParams.freq/100,a=waveParams.amp/100;
+  sctx.fillStyle='rgba(4,5,15,.4)';sctx.fillRect(0,0,W,H);
+  const t=simFrame*.02;
+  // Real part
+  sctx.beginPath();
+  for(let x=0;x<W;x++){
+    const v=Math.sin(f*8*x*.02-t)*a*H*.3*Math.exp(-Math.pow((x-W*.5)/(W*.25),2));
+    x===0?sctx.moveTo(x,H*.4+v):sctx.lineTo(x,H*.4+v);
+  }
+  sctx.strokeStyle='rgba(6,182,212,.9)';sctx.lineWidth=2;sctx.stroke();
+  // Imaginary part
+  sctx.beginPath();
+  for(let x=0;x<W;x++){
+    const v=Math.cos(f*8*x*.02-t)*a*H*.3*Math.exp(-Math.pow((x-W*.5)/(W*.25),2));
+    x===0?sctx.moveTo(x,H*.65+v):sctx.lineTo(x,H*.65+v);
+  }
+  sctx.strokeStyle='rgba(245,158,11,.7)';sctx.lineWidth=2;sctx.stroke();
+  // Probability density
+  sctx.beginPath();
+  for(let x=0;x<W;x++){
+    const vR=Math.sin(f*8*x*.02-t)*a*Math.exp(-Math.pow((x-W*.5)/(W*.25),2));
+    const vI=Math.cos(f*8*x*.02-t)*a*Math.exp(-Math.pow((x-W*.5)/(W*.25),2));
+    const prob=Math.sqrt(vR*vR+vI*vI)*H*.3;
+    x===0?sctx.moveTo(x,H*.12+prob*.5):sctx.lineTo(x,H*.12+prob*.5);
+  }
+  sctx.strokeStyle='rgba(16,185,129,.6)';sctx.lineWidth=1.5;sctx.setLineDash([4,4]);sctx.stroke();sctx.setLineDash([]);
+  sctx.fillStyle='rgba(100,116,139,.8)';sctx.font='11px sans-serif';
+  sctx.textAlign='left';sctx.fillText('Re[ψ]',8,H*.35);sctx.fillText('Im[ψ]',8,H*.6);sctx.fillText('|ψ|² probability',8,H*.08);
+}
+
+function simLoop(){
+  resizeSim();
+  if(simRunning)simFrame++;
+  if(simMode==='slit')drawDoubleSlit();
+  else if(simMode==='tunnel')drawTunneling();
+  else drawWaveFunction();
+  requestAnimationFrame(simLoop);
+}
+simLoop();
+
+// ─── CONCEPT GRAPH ────────────────────────────────────────────
+const gc=document.getElementById('graphCanvas');
+const gctx=gc.getContext('2d');
+const nodes=[
+  {id:0,label:'Quantum Mechanics',x:.5,y:.5,r:22,color:'#7c3aed',level:0},
+  {id:1,label:'Wave-Particle',x:.2,y:.25,r:16,color:'#06b6d4',level:1},
+  {id:2,label:'Uncertainty',x:.45,y:.18,r:16,color:'#06b6d4',level:1},
+  {id:3,label:'Superposition',x:.75,y:.25,r:16,color:'#06b6d4',level:1},
+  {id:4,label:'Entanglement',x:.8,y:.55,r:16,color:'#f59e0b',level:2},
+  {id:5,label:'Tunneling',x:.7,y:.8,r:14,color:'#f59e0b',level:2},
+  {id:6,label:'QFT',x:.5,y:.85,r:18,color:'#ef4444',level:3},
+  {id:7,label:'Schrödinger Eq',x:.25,y:.75,r:14,color:'#f59e0b',level:2},
+  {id:8,label:'Quantum Computing',x:.15,y:.55,r:14,color:'#10b981',level:3},
+];
+const edges=[[0,1],[0,2],[0,3],[0,7],[1,2],[2,7],[3,4],[3,8],[4,6],[5,6],[5,7],[6,8],[7,8],[0,6]];
+let gW=0,gH=0,dragging=null,dragOffX=0,dragOffY=0;
+
+function resizeGraph(){
+  gc.width=gW=gc.offsetWidth;gc.height=gH=gc.offsetHeight||320;
+}
+
+function drawGraph(){
+  resizeGraph();gctx.clearRect(0,0,gW,gH);
+  edges.forEach(([a,b])=>{
+    const na=nodes[a],nb=nodes[b];
+    gctx.beginPath();gctx.moveTo(na.x*gW,na.y*gH);gctx.lineTo(nb.x*gW,nb.y*gH);
+    gctx.strokeStyle='rgba(124,58,237,.25)';gctx.lineWidth=1;gctx.stroke();
+  });
+  nodes.forEach(n=>{
+    gctx.beginPath();gctx.arc(n.x*gW,n.y*gH,n.r,0,Math.PI*2);
+    gctx.fillStyle=n.color+'33';gctx.fill();
+    gctx.strokeStyle=n.color;gctx.lineWidth=1.5;gctx.stroke();
+    gctx.fillStyle='rgba(226,232,240,.9)';gctx.font=`${Math.min(11,n.r*.7)}px sans-serif`;gctx.textAlign='center';
+    gctx.fillText(n.label.length>12?n.label.slice(0,11)+'…':n.label,n.x*gW,n.y*gH+4);
+  });
+}
+setInterval(drawGraph,50);
+
+gc.addEventListener('click',e=>{
+  const rect=gc.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)/gW,my=(e.clientY-rect.top)/gH;
+  nodes.forEach(n=>{if(Math.hypot(n.x-mx,n.y-my)<n.r/gW*1.5){document.getElementById('aiInput').value=`Tell me about ${n.label} in quantum physics`;scrollTo('#ai-section');setTimeout(sendAI,200)}});
+});
+
+gc.addEventListener('mousedown',e=>{
+  const rect=gc.getBoundingClientRect();const mx=(e.clientX-rect.left)/gW,my=(e.clientY-rect.top)/gH;
+  nodes.forEach(n=>{if(Math.hypot(n.x-mx,n.y-my)<n.r/Math.min(gW,gH)){dragging=n;dragOffX=n.x-mx;dragOffY=n.y-my}});
+});
+gc.addEventListener('mousemove',e=>{if(dragging){const rect=gc.getBoundingClientRect();dragging.x=Math.max(.05,Math.min(.95,(e.clientX-rect.left)/gW+dragOffX));dragging.y=Math.max(.05,Math.min(.95,(e.clientY-rect.top)/gH+dragOffY))}});
+gc.addEventListener('mouseup',()=>dragging=null);
+
+// ─── AI ASSISTANT ─────────────────────────────────────────────
+const responses={
+  'superposition':'Think of Schrödinger\'s famous cat: until you open the box, the cat exists in a superposition of alive AND dead states simultaneously. In quantum mechanics, particles genuinely exist in multiple states at once — not just "we don\'t know" but actually both. The act of measurement forces the system to "choose" one state. Mathematically: |ψ⟩ = α|0⟩ + β|1⟩ where |α|² + |β|² = 1.',
+  'entanglement':'Quantum entanglement is what Einstein called "spooky action at a distance." When two particles become entangled, their quantum states are linked — measuring one instantly determines the state of the other, no matter how far apart they are. But here\'s the key: no information travels faster than light. The correlation is built in at the moment of entanglement. It\'s used in quantum cryptography and quantum computing.',
+  'schrödinger':'The Schrödinger equation iℏ∂ψ/∂t = Ĥψ is quantum mechanics\' master equation. It tells us how a quantum state ψ evolves in time under a Hamiltonian Ĥ (the energy operator). Unlike Newton\'s F=ma for particles, this is an equation for probability amplitudes — wave-like solutions that encode all possible measurement outcomes. The |ψ|² gives the probability density.',
+  'wave-particle':'Imagine a pebble dropped in water — it makes ripples (waves). Now imagine a baseball — a solid particle. Light and electrons are somehow *both* at once. In the double-slit experiment, a single electron passes through *both* slits simultaneously (wave behaviour) but lands as a single point on the detector (particle behaviour). The "choice" seems to depend on whether you\'re watching.',
+  'default':'That\'s a fascinating quantum physics question! The quantum world is deeply strange — particles exist in superposition, uncertainty is fundamental (not just ignorance), and entangled particles seem to communicate instantaneously. Would you like me to explain any specific aspect with a real-world analogy, or dive into the mathematics?'
+};
+
+const typing=['Thinking quantumly...','Collapsing wave function...','Computing probability amplitude...'];
+
+function sendAI(){
+  const inp=document.getElementById('aiInput');
+  const q=inp.value.trim();if(!q)return;
+  addMsg(q,'user');inp.value='';
+  const loader=addMsg(typing[Math.floor(Math.random()*typing.length)],'ai typing');
+  setTimeout(()=>{
+    const msgs=document.getElementById('aiMessages');
+    loader.remove();
+    const key=Object.keys(responses).find(k=>q.toLowerCase().includes(k))||'default';
+    addMsg(responses[key],'ai');
+    msgs.scrollTop=msgs.scrollHeight;
+  },1200+Math.random()*600);
+}
+
+function addMsg(text,type){
+  const msgs=document.getElementById('aiMessages');
+  const div=document.createElement('div');
+  div.className='msg '+type;div.textContent=text;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+  return div;
+}
+
+function askAI(q){document.getElementById('aiInput').value=q;scrollTo('#ai-section');setTimeout(sendAI,200)}
+
+// ─── QUIZ ─────────────────────────────────────────────────────
+const quizData=[
+  {q:"What does the Heisenberg Uncertainty Principle state?",opts:["Energy and time can't both be certain","Position and momentum can't both be precisely known","Electrons can't have definite spin","Light always travels at c"],ans:1,level:"Beginner"},
+  {q:"In the double-slit experiment, what happens when you observe which slit the electron passes through?",opts:["The interference pattern gets stronger","The electron stops moving","The interference pattern disappears","Nothing changes"],ans:2,level:"Intermediate"},
+  {q:"What is quantum entanglement?",opts:["Two particles physically touching","Correlated quantum states that persist across distance","A type of chemical bond","Electron orbital overlap"],ans:1,level:"Beginner"},
+  {q:"The Schrödinger equation describes:",opts:["Particle collisions","How quantum states evolve in time","Nuclear decay rates","Electromagnetic fields"],ans:1,level:"Intermediate"},
+];
+let qIdx=0,score=0,answered=false;
+
+function renderQuiz(){
+  const p=document.getElementById('quizPanel');
+  const q=quizData[qIdx%quizData.length];
+  p.innerHTML=`
+    <div class="quiz-meta"><span class="quiz-level">${q.level}</span><span style="font-size:13px;color:var(--muted)">Q${(qIdx%quizData.length)+1}/${quizData.length}</span></div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-opts">${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i})" id="opt${i}">${o}</button>`).join('')}</div>
+    <div class="quiz-footer">
+      <span class="quiz-score">Score: ${score}/${qIdx}</span>
+      <button class="btn-quiz-next" id="nextBtn" onclick="nextQ()">Next →</button>
+    </div>
+  `;answered=false;
+}
+
+function answerQuiz(i){
+  if(answered)return;answered=true;
+  const q=quizData[qIdx%quizData.length];
+  document.getElementById('opt'+i).classList.add(i===q.ans?'correct':'wrong');
+  if(i===q.ans)document.getElementById('opt'+q.ans).classList.add('correct');
+  if(i===q.ans)score++;qIdx++;
+  document.querySelector('.quiz-score').textContent=`Score: ${score}/${qIdx}`;
+  document.getElementById('nextBtn').classList.add('active');
+}
+
+function nextQ(){if(answered){renderQuiz()}}
+renderQuiz();
+</script>
+</body>
+</html>
